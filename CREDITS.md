@@ -23,6 +23,9 @@
 - FisherBubble/3d-xmas-tree（MIT）— 手势判定算法（张手投票、握拳卷曲、双手比心）
   经改写后用于本项目的手势识别。https://github.com/FisherBubble/3d-xmas-tree
 - zwxll/galaxy-christmas-tree — 照片墙环绕展示的思路（原创实现，见上）。
+- Yclnum/Galaxy-Christmas-Tree（MIT）— 树身分层裙摆、贴壳/填内采样、
+  翠绿主导调色与银河盘入场生长的思路，经改写用于本项目。
+  https://github.com/Yclnum/Galaxy-Christmas-Tree
 
 ## 素材
 

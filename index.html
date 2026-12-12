@@ -376,29 +376,41 @@ function build(list,mat){
 
 /* ---------- 场景数据 ---------- */
 var H=9.4,TR=3.7,Y0=-4.6,pts=[],gpts=[];
-function surf(t,sh){var tt=t*7,f=tt-Math.floor(tt);return (1-t)*TR*(.5+.5*(1-f))*sh;}
+function surf(t,sh){var tt=t*5.5,f=tt-Math.floor(tt);return (1-t*.96)*TR*(.68+.50*Math.pow(1-f,.5))*sh;}
+function galS(){var arm=Math.random()<.5?0:Math.PI,r=.6+Math.pow(Math.random(),.7)*7.6;
+ var ang=arm+2.6*Math.log(r/.6+1)+R(-.35,.35);
+ return [Math.cos(ang)*r,-.6+R(-.5,.5)*(1-r/9),Math.sin(ang)*r*.72];}
 
-// 26000 树身：祖母绿往深青压一档，约 17% 红 + 少量金
+// 树身：分层裙摆 + 贴壳/填内 + 翠绿主导调色（借鉴 Yclnum 星河树，MIT）
+// 入场：粒子先铺成银河旋臂盘，再自下而上生长聚合
+var PAL=[[.09,.95,.33],[.04,.76,.26],[.30,1.,.52],[.55,1.,.72],[.82,1.,.88],[1.,.88,.50],[.85,.05,.10]];
+var PALW=[.34,.24,.19,.10,.04,.04,.05];
+function pickPal(){var r=Math.random(),acc=0;for(var i=0;i<PALW.length;i++){acc+=PALW[i];if(r<=acc)return PAL[i];}return PAL[0];}
 for(var i=0;i<65000;i++){
-  var t=Math.pow(Math.random(),.9),y=Y0+t*H,r=surf(t,R(.55,1.02)),a=Math.random()*6.2832+t*18;
-  if(Math.random()<.18)r*=Math.random();
-  var tip=r/(TR*(1-t)+.01),g=R(.65,1.05),rr=Math.random();
-  var col=rr<.07?[1.02,.72,.26]:rr<.15?[.82,.03,.08]:rr<.30?[(.48+tip*.22)*g,(.66+tip*.20)*g,(.78+tip*.14)*g]
-        :[(.010+tip*.030),(.42+tip*.38)*g,(.18+tip*.14)*g];
-  pts.push({p:[Math.cos(a)*r,y,Math.sin(a)*r],st:ringS(y),c:col,s:R(1.5,2.7),
-            d:.10+t*.68+Math.random()*.01});
+  var t=1-Math.sqrt(1-Math.random());t=Math.pow(t,.92);
+  var y=Y0+t*H,a=Math.random()*6.2832;
+  var shell=Math.random()<.72;
+  var r=surf(t,shell?R(.88,1.02):Math.pow(Math.random(),.55));
+  var frac=(t*5.5)%1;
+  if(frac<.20&&Math.random()<.62){var kk=1-frac/.17;y-=Math.random()*.5*kk*kk;r*=1.015;}
+  y+=R(-.03,.03);
+  var c=pickPal(),b=R(.5,.85);
+  var big=Math.random()<.02;
+  pts.push({p:[Math.cos(a)*r,y,Math.sin(a)*r],st:galS(),
+            c:[c[0]*b,c[1]*b,c[2]*b],s:big?R(3.2,5.2):R(1.2,2.3),
+            d:.04+t*.80+Math.random()*.02});
 }
 // 7 层下沿亮绿色轮廓
-for(var q=0;q<7;q++)for(var j=0;j<700;j++){
-  var tq=q/7+.003,aj=j/700*6.2832+R(-.01,.01),rj=surf(tq,1.)*R(.97,1.03);
+for(var q=0;q<6;q++)for(var j=0;j<700;j++){
+  var tq=q/5.5+.003,aj=j/700*6.2832+R(-.01,.01),rj=surf(tq,1.)*R(.97,1.03);
   pts.push({p:[Math.cos(aj)*rj,Y0+tq*H+R(-.04,.04),Math.sin(aj)*rj],st:nebula(),
-            c:[.98,.74,.34],s:R(1.8,2.6),d:.10+tq*.68+.01,m:1});
+            c:[.62,.95,.72],s:R(1.5,2.3),d:.06+tq*.80+.01,m:1});
 }
 // 两条螺旋丝带：金 / 红，约 3.5 圈
 for(var k=0;k<2;k++)for(var j=0;j<3000;j++){
-  var tk=j/3000*.97,ak=tk*6.2832*5+k*Math.PI,rk=surf(tk,1.06)+Math.sin(tk*40)*.04,jt=.05;
+  var tk=j/3000*.97,ak=tk*6.2832*2.8+k*2.1,rk=surf(tk,1.10)+Math.sin(tk*40)*.04,jt=.09;
   pts.push({p:[Math.cos(ak)*rk+R(-jt,jt),Y0+tk*H+R(-jt,jt),Math.sin(ak)*rk+R(-jt,jt)],
-            st:nebula(),c:k?[.80,.04,.09]:[1.02,.72,.28],s:R(1.9,3.2),d:.10+tk*.68,m:1});
+            st:nebula(),c:k?[.92,.80,.52]:[.88,.96,.94],s:R(1.4,2.4),d:.08+tk*.80,m:1});
 }
 // 暖黄小灯串：沿螺旋逐颗点亮、呼吸闪烁
 for(var i=0;i<540;i++){
