@@ -381,7 +381,7 @@ var H=9.4,TR=3.7,Y0=-4.6,pts=[],gpts=[];
 function surf(t,sh){var tt=t*7,f=tt-Math.floor(tt);return (1-t)*TR*(.5+.5*(1-f))*sh;}
 function galS(){var arm=Math.random()<.5?0:Math.PI,r=.6+Math.pow(Math.random(),.7)*7.6;
  var ang=arm+2.6*Math.log(r/.6+1)+R(-.35,.35);
- return [Math.cos(ang)*r,-.6+R(-.5,.5)*(1-r/9),Math.sin(ang)*r*.72];}
+ return [Math.cos(ang)*r,-4.35+R(-.35,.35)*(1-r/9),Math.sin(ang)*r*.72];}
 
 // 树身：原来的深祖母绿 + 深红 + 香槟金
 // 聚合前：粒子铺成银河旋臂盘，涡旋收拢成树；散开时反向旋出
