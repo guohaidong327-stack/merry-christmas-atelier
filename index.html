@@ -148,7 +148,7 @@ body{background:linear-gradient(180deg,#0d2436 0%,#1d3d4a 42%,#5d747c 78%,#8fa3a
 #qrBox{text-align:center}
 #qrCode{display:inline-block;background:#fff;padding:14px;border-radius:14px;line-height:0}
 #qrBox p{font-size:12px;letter-spacing:.22em;color:rgba(255,238,200,.75);margin:16px 0 2px}
-#camView{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:104px;height:138px;object-fit:cover;border-radius:14px;border:1px solid rgba(236,211,160,.45);z-index:8;transform:scaleX(-1);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#camView{position:fixed;left:-9999px;top:0;width:320px;height:240px;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1263,7 +1263,7 @@ document.getElementById('btnGesture').addEventListener('click',function(){
   return cam.start();
  }).then(function(){gestureOn=true;gestureLoading=false;
   document.getElementById('btnGesture').textContent='关手势';
-  showTip('手势已开启<br>握拳聚树 · 张手散开 · 移动旋转');})
+  showTip('手势已开启，画面不会显示<br>握拳聚树 · 张手散开 · 移动旋转');})
  .catch(function(){gestureLoading=false;document.getElementById('camView').style.display='none';
   showTip('摄像头没开起来<br>请允许摄像头权限，或在浏览器里打开');});});
 ['btnShare','btnPoster','btnReplay','btnBless','btnPhoto','btnGesture','btnQR'].forEach(function(id){var b=document.getElementById(id);
