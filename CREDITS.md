@@ -31,3 +31,7 @@
 
 - 背景音乐与音效为原页面内嵌音频，如需公开商用请自行确认版权或替换。
 - 用户通过「挂照片」选择的图片仅在本地浏览器读取，不上传服务器。
+- crashmax-dev/fireworks-js（MIT）— 烟花摩擦/重力/闪烁与拖尾的物理思路。
+  https://github.com/crashmax-dev/fireworks-js
+- cconsta1/christmas-scene（MIT）— 雪花深度淡出与随高度变化的风场思路。
+  https://github.com/cconsta1/christmas-scene

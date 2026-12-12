@@ -303,7 +303,7 @@ vertexShader:'attribute vec3 aStart,aColor,aTx;attribute float aDelay,aSize,aPha
 ' float fall=.38+aSize*.16+fract(aPhase*1.3)*.35;'+
 ' pos.y=mod(position.y-uSnowT*fall+12.,24.)-10.;'+
 ' float gust=sin(uSnowT*.23)*1.1+sin(uSnowT*.71+1.7)*.45;'+
-' pos.x+=sin(uSnowT*(.7+fract(aPhase)*.8)+aPhase*9.)*.42+gust*(.35+fract(aPhase*2.1)*.5)+uStorm*sin(uSnowT*2.2+aPhase*9.)*2.6;'+
+' pos.x+=sin(uSnowT*(.7+fract(aPhase)*.8)+aPhase*9.)*.42+gust*(.35+fract(aPhase*2.1)*.5)+sin(uSnowT*.13+pos.y*.2)*.55+uStorm*sin(uSnowT*2.2+aPhase*9.)*2.6;'+
 ' pos.z+=cos(uSnowT*(.55+fract(aPhase*1.7)*.7)+aPhase*7.)*.34+uStorm*cos(uSnowT*1.9+aPhase*7.)*2.2;'+
 ' float warm=exp(-length(pos.xz)*.16);vC=mix(vC,vec3(1.,.88,.68),warm*.32);'+
 ' e=1.;tw=.68+.32*sin(uTime*(1.2+fract(aPhase*3.))+aPhase*6.);vA=smoothstep(aDelay-.03,aDelay+.03,.42+uStorm*.58);}'+
@@ -326,7 +326,8 @@ vertexShader:'attribute vec3 aStart,aColor,aTx;attribute float aDelay,aSize,aPha
 'vec4 mv=modelViewMatrix*vec4(pos,1.);'+
 'float coc=clamp((abs(-mv.z-uFocus)-3.2)/10.,0.,1.);vCoc=coc;'+
 'vA=vA*tw*(.25+.75*e)*(1.+uPulse*1.2)/pow(1.+coc*1.8,1.3)'+
-'*body*(1.+.55*breath);'+
+'*body*(1.+.55*breath);'
+'if(aMode>1.5&&aMode<2.5)vA*=smoothstep(2.,6.5,-mv.z)*smoothstep(-6.2,-4.2,pos.y);'+
 '{float sc=exp(-pow(pos.y-uScanY,2.)*5.)*step(.5,aTw);vC=mix(vC,vec3(.3,.95,1.25),sc*.9);vA*=1.+sc*2.4;}'+
 // ⑤ 节日只让轮廓层慢呼吸
 'if(aMode>.5&&aMode<1.5)vA*=1.+uHoliday*.38*(.5+.5*sin(uTime*.9));'+
@@ -791,13 +792,17 @@ function fw2Update(dt){var a=F2P.array,c=F2C.array,i,j,k;
   var dr=Math.exp(-F2D[i]*dt);F2V[k]*=dr;F2V[k+1]=F2V[k+1]*dr-F2G[i]*dt;F2V[k+2]*=dr;a[k]+=F2V[k]*dt;a[k+1]+=F2V[k+1]*dt;a[k+2]+=F2V[k+2]*dt;
   var u=1-F2L[i]/F2M[i],f=Math.pow(1-u,1.25),h=u<.18?1-u/.18:0,gl=u>.55?(.45+1.1*Math.random()):1;
   c[k]=(F2B[k]*(1-h)+2*h)*f*gl;c[k+1]=(F2B[k+1]*(1-h)+1.8*h)*f*gl*(1-.35*u);c[k+2]=(F2B[k+2]*(1-h)+1.4*h)*f*gl*(1-.7*u);
-  F2S[i]-=dt;if(F2S[i]<=0&&u<.85&&F2D[i]>0){F2S[i]=.03;f2trail(a[k],a[k+1],a[k+2],[c[k]*.5,c[k+1]*.5,c[k+2]*.5],R(.28,.5));}}
+  F2S[i]-=dt;if(F2S[i]<=0&&u<.85&&F2D[i]>0){F2S[i]=.03;f2trail(a[k],a[k+1],a[k+2],[c[k]*.55,c[k+1]*.55,c[k+2]*.55],R(.45,.85));}}
  for(j=0;j<TRN;j++){if(F2T[j]<=0)continue;F2T[j]-=dt;k=(SPN+j)*3;if(F2T[j]<=0){c[k]=c[k+1]=c[k+2]=0;a[k+1]=-99;continue;}var q=F2T[j]/F2TM[j];q*=q;c[k]=F2TB[j*3]*q;c[k+1]=F2TB[j*3+1]*q;c[k+2]=F2TB[j*3+2]*q;}
  F2P.needsUpdate=true;F2C.needsUpdate=true;}
 function fw2Boom(x,y,z,k){var pal=[[1,.72,.28],[1,.2,.14],[.95,.95,.85],[.4,.7,1]],c1=pal[Math.floor(R(0,3))],c2=pal[Math.floor(R(0,4))],n=tier>0?120:190,S=k===1?5.4:4.7,wl=k===2,i;
  if(wl){c1=c2=[1,.78,.35];n=tier>0?110:150;S=4.1;}
  for(i=0;i<n;i++){var u=R(0,6.2832),v=Math.acos(R(-1,1)),sp=S*(Math.random()<.78?R(.9,1):R(.35,.9));
   f2spark(x,y,z,sp*Math.sin(v)*Math.cos(u),sp*Math.cos(v),sp*Math.sin(v)*Math.sin(u),wl?R(2.8,3.8):R(1.7,2.5),i%3?c1:c2,wl?1.15:2.1,wl?3:2.4);}
+ for(i=0;i<n*.45;i++){var u2=R(0,6.2832),v2=Math.acos(R(-1,1)),sp2=S*R(.38,.55);
+  f2spark(x,y,z,sp2*Math.sin(v2)*Math.cos(u2),sp2*Math.cos(v2),sp2*Math.sin(v2)*Math.sin(u2),R(1.4,2.1),c2,2.4,2.2);}
+ for(i=0;i<26;i++){var u3=R(0,6.2832),v3=Math.acos(R(-1,1)),sp3=S*R(.7,1.05);
+  f2spark(x,y,z,sp3*Math.sin(v3)*Math.cos(u3),sp3*Math.cos(v3),sp3*Math.sin(v3)*Math.sin(u3),R(2.2,3.2),[1.5,1.35,1.05],1.6,2.6);}
  for(i=0;i<8;i++)f2spark(x,y,z,0,0,0,.12,[3,2.6,2],0,0);
  pulse=Math.max(pulse,.16);setTimeout(fwSfx,320);}
 function fwBuf(){if(!fwNB){fwNB=AC.createBuffer(1,Math.floor(AC.sampleRate*1.2),AC.sampleRate);var d=fwNB.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.2);}return fwNB;}
