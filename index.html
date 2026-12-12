@@ -392,25 +392,25 @@ for(var i=0;i<65000;i++){
   var col=rr<.07?[1.02,.72,.26]:rr<.15?[.82,.03,.08]:rr<.30?[(.48+tip*.22)*g,(.66+tip*.20)*g,(.78+tip*.14)*g]
         :[(.010+tip*.030),(.42+tip*.38)*g,(.18+tip*.14)*g];
   pts.push({p:[Math.cos(a)*r,y,Math.sin(a)*r],st:galS(),c:col,s:R(1.5,2.7),
-            d:.06+t*.72+Math.random()*.01});
+            d:.04+t*.52+Math.random()*.01});
 }
 // 7 层下沿亮绿色轮廓
 for(var q=0;q<7;q++)for(var j=0;j<700;j++){
   var tq=q/7+.003,aj=j/700*6.2832+R(-.01,.01),rj=surf(tq,1.)*R(.97,1.03);
   pts.push({p:[Math.cos(aj)*rj,Y0+tq*H+R(-.04,.04),Math.sin(aj)*rj],st:nebula(),
-            c:[.98,.74,.34],s:R(1.8,2.6),d:.08+tq*.72+.01,m:1});
+            c:[.98,.74,.34],s:R(1.8,2.6),d:.05+tq*.52+.01,m:1});
 }
 // 两条螺旋丝带：金 / 红，约 3.5 圈
 for(var k=0;k<2;k++)for(var j=0;j<3000;j++){
   var tk=j/3000*.97,ak=tk*6.2832*5+k*Math.PI,rk=surf(tk,1.06)+Math.sin(tk*40)*.04,jt=.05;
   pts.push({p:[Math.cos(ak)*rk+R(-jt,jt),Y0+tk*H+R(-jt,jt),Math.sin(ak)*rk+R(-jt,jt)],
-            st:nebula(),c:k?[.80,.04,.09]:[1.02,.72,.28],s:R(1.9,3.2),d:.08+tk*.72,m:1});
+            st:nebula(),c:k?[.80,.04,.09]:[1.02,.72,.28],s:R(1.9,3.2),d:.05+tk*.52,m:1});
 }
 // 暖黄小灯串：沿螺旋逐颗点亮、呼吸闪烁
 for(var i=0;i<540;i++){
   var tf=i/540,af=tf*6.2832*5+2.1,rf=surf(tf,1.09);
   var fc=(i%9===0?[.85,.06,.10]:i%5===0?[.95,.88,.74]:[1.05,.74,.32]).map(function(v){return v*(1-tf*.38);});
-  pts.push({p:[Math.cos(af)*rf,Y0+tf*H,Math.sin(af)*rf],st:nebula(),c:fc,s:R(4.5,8),d:.68+tf*.24,m:1});
+  pts.push({p:[Math.cos(af)*rf,Y0+tf*H,Math.sin(af)*rf],st:nebula(),c:fc,s:R(4.5,8),d:.55+tf*.15,m:1});
 }
 // 28 个发光点饰品
 var oc=[[.82,.03,.08],[1.02,.72,.28],[.95,.88,.74],[.10,.55,.30]];
@@ -425,6 +425,9 @@ for(var i=0;i<1000;i++){
   pts.push({p:[Math.cos(ai)*ri,Y0-.9+Math.random()*1.,Math.sin(ai)*ri],
             st:nebula(),c:[.55,.34,.14],s:1.6,d:.02});
 }
+for(var i=0;i<900;i++){var tt2=R(.90,1.03),aa2=Math.random()*6.2832,rr2=Math.max(0,(1.03-tt2))*1.4*Math.random();
+  pts.push({p:[Math.cos(aa2)*rr2,Y0+tt2*H,Math.sin(aa2)*rr2],st:galS(),
+            c:[.03,.55,.24],s:R(1.4,2.4),d:.04+tt2*.52});}
 var top=Y0+H+.55;
 // 树顶金色五角星粒子
 for(var i=0;i<2200;i++){
@@ -432,10 +435,10 @@ for(var i=0;i<2200;i++){
       u=Math.random(),w=Math.random()*.75;
   pts.push({p:[(Math.cos(a1)*(1-u)+Math.cos(a2)*u)*(1-w)*.85,
                top+(Math.sin(a1)*(1-u)+Math.sin(a2)*u)*(1-w)*.85,R(-.12,.12)],
-            st:nebula(),c:[.92,.70,.34],s:R(1.6,3.0),d:.78,m:1});
+            st:nebula(),c:[.92,.70,.34],s:R(1.6,3.0),d:.60,m:1});
 }
-pts.push({p:[0,top,0],st:[0,top,0],c:[.95,.72,.32],s:25,d:.78});
-pts.push({p:[0,top,0],st:[0,top,0],c:[.92,.82,.60],s:12,d:.78});
+pts.push({p:[0,top,0],st:[0,top,0],c:[.95,.72,.32],s:25,d:.60});
+pts.push({p:[0,top,0],st:[0,top,0],c:[.92,.82,.60],s:12,d:.60});
 
 /* 树下 4 个粒子线框礼物盒
    修复：独立挂 scene，不再跟着树慢转飘到屏幕边缘 */
