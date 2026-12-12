@@ -134,7 +134,7 @@ body{background:linear-gradient(180deg,#0d2436 0%,#1d3d4a 42%,#5d747c 78%,#8fa3a
 #tools,#dedication{animation:uiIn 1.6s ease 1.4s both}
 @keyframes uiIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
-#tools{flex-wrap:wrap;max-width:62vw}
+#tools{flex-wrap:wrap;max-width:min(94vw,460px);row-gap:7px}
 #panelBox{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(2,10,13,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
 #panelBox.on{display:grid}
 #panelCard{width:min(92vw,360px);background:linear-gradient(165deg,rgba(16,34,34,.96),rgba(8,20,24,.96));border:1px solid rgba(236,211,160,.38);border-radius:20px;padding:24px 22px;color:#fff3d6;font-family:"Noto Serif SC","Songti SC",serif;box-shadow:0 30px 80px rgba(0,0,0,.55)}
@@ -149,6 +149,13 @@ body{background:linear-gradient(180deg,#0d2436 0%,#1d3d4a 42%,#5d747c 78%,#8fa3a
 #qrCode{display:inline-block;background:#fff;padding:14px;border-radius:14px;line-height:0}
 #qrBox p{font-size:12px;letter-spacing:.22em;color:rgba(255,238,200,.75);margin:16px 0 2px}
 #camView{position:fixed;left:-9999px;top:0;width:320px;height:240px;opacity:0;pointer-events:none}
+#tools button{white-space:nowrap;flex:0 0 auto}
+#panelCard{max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:520px){
+ #tools{left:10px;top:calc(10px + env(safe-area-inset-top,0px));gap:6px;max-width:calc(100vw - 20px)}
+ #tools button{padding:7px 10px;font-size:11px;letter-spacing:.08em}
+ #panelCard{width:min(94vw,360px);padding:20px 18px}
+}
 </style>
 </head>
 <body>
@@ -1261,15 +1268,20 @@ document.getElementById('btnGesture').addEventListener('click',function(){
   var video=document.getElementById('camView');video.style.display='block';
   var hands=new Hands({locateFile:function(f){return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f;}});
   hands.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.6});
-  var lastPinch=null,lastHeart=0;
+  var lastPinch=null,lastHeart=0,heartSince=0,heartMiss=0;
   hands.onResults(function(res){
    var all=res.multiHandLandmarks||[];
    function D(a,b){return Math.hypot(a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0));}
    if(all.length>=2){var A=all[0],B=all[1];
     var avgPalm=(D(A[0],A[9])+D(B[0],B[9]))/2;
-    if(D(A[8],B[8])<avgPalm*1.5&&D(A[4],B[4])<avgPalm*1.5&&Date.now()-lastHeart>4000){
-     lastHeart=Date.now();if(window.__celebrate)window.__celebrate();
-     showTip('比心成功<br>烟花为你绽放');}
+    var idxD=D(A[8],B[8]),thbD=D(A[4],B[4]);
+    var heartLike=idxD<avgPalm*2.3&&thbD<avgPalm*2.1&&idxD+thbD<avgPalm*3.6;
+    if(heartLike){heartMiss=0;if(!heartSince)heartSince=Date.now();
+     if(Date.now()-heartSince>280&&Date.now()-lastHeart>3500){
+      lastHeart=Date.now();heartSince=0;
+      if(window.__celebrate)window.__celebrate();
+      showTip('比心成功<br>烟花为你绽放');}}
+    else if(++heartMiss>6)heartSince=0;
     lastHandX=null;return;}
    var lm=all[0];if(!lm){lastHandX=null;lastPinch=null;return;}
    var palm=D(lm[0],lm[9]);
