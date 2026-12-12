@@ -155,7 +155,7 @@ body{background:linear-gradient(180deg,#0d2436 0%,#1d3d4a 42%,#5d747c 78%,#8fa3a
 <canvas id="c"></canvas>
 <audio id="bgm" loop preload="auto"></audio>
 <div class="snd off wait" id="snd" title="点击播放音乐">♪</div><div id="sndLabel">点击播放音乐</div>
-<div class="fs" id="fs" title="全屏">⛶</div><div id="tools"><button id="btnShare" type="button">分享</button><button id="btnPoster" type="button">保存海报</button><button id="btnReplay" type="button">重播</button><button id="btnBless" type="button">写祝福</button><button id="btnPhoto" type="button">挂照片</button><button id="btnGesture" type="button">手势</button><button id="btnQR" type="button">二维码</button></div>
+<div class="fs" id="fs" title="全屏">⛶</div><div id="tools"><button id="btnShare" type="button">分享</button><button id="btnPoster" type="button">保存海报</button><button id="btnReplay" type="button">重播</button><button id="btnBless" type="button">写祝福</button><button id="btnPhoto" type="button">挂照片</button><button id="btnGesture" type="button">手势</button><button id="btnQR" type="button">二维码</button><button id="btnWall" type="button">照片墙</button><button id="btnSet" type="button">设置</button></div>
 <input id="photoInput" type="file" accept="image/*" multiple style="display:none">
 <video id="camView" playsinline muted style="display:none"></video>
 <div id="panelBox"><div id="panelCard">
@@ -165,6 +165,11 @@ body{background:linear-gradient(180deg,#0d2436 0%,#1d3d4a 42%,#5d747c 78%,#8fa3a
   <label>祝福语<input id="inMsg" maxlength="60" placeholder="愿你平安喜乐"></label>
   <label>落款<input id="inFrom" maxlength="24" placeholder="你的名字"></label>
   <div class="panelBtns"><button id="blessApply" type="button">挂到树上</button><button id="blessCopy" type="button">复制专属链接</button></div>
+ </div>
+ <div id="setBox" style="display:none">
+  <label style="display:block;font-size:12px;letter-spacing:.24em;color:rgba(255,238,200,.72)">雪花密度
+   <input id="snowRange" type="range" min="10" max="100" value="100" style="width:100%;margin:12px 0 4px;accent-color:#ecd3a0"></label>
+  <p style="font-size:12px;letter-spacing:.18em;color:rgba(255,238,200,.66);line-height:1.9;margin:10px 0 2px">手势：握拳聚树 · 张手散开<br>捏合缩放 · 双手比心放烟花</p>
  </div>
  <div id="qrBox" style="display:none"><div id="qrCode"></div><p>朋友扫码就能打开这棵圣诞树</p></div>
  <button id="panelClose" type="button">关闭</button>
@@ -468,7 +473,7 @@ window.__addPhotos=function(urls){
    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
    var tt=.12+.72*((photoItems.length%6)/5),aa=photoItems.length*2.39996,rr=surf(tt,1.16)+.25;
    sp.position.set(Math.cos(aa)*rr,Y0+tt*H,Math.sin(aa)*rr);
-   sp.scale.set(.001,.001,1);sp.userData={target:1.05,ph:Math.random()*6.28,y0:sp.position.y};
+   sp.scale.set(.001,.001,1);sp.userData={target:1.05,ph:Math.random()*6.28,y0:sp.position.y,home:sp.position.clone()};
    photoGroup.add(sp);photoItems.push(sp);};
   img.src=url;});};
 /* 粒子文字：把祝福语采样成粒子点阵 */
@@ -538,6 +543,7 @@ for(var i=0;i<2700;i++)sn.push({d:Math.random(),p:[R(-15,15),R(-10,14),R(-14,14)
 for(var i=0;i<56;i++)sn.push({p:[R(-16,16),R(-10,14),R(-14,6)],
   c:(i%2?[.34,.34,.30]:[.26,.36,.42]),s:R(12,30),m:2});
 var snowObj=build(sn,mk(.9));scene.add(snowObj);
+window.__setSnow=function(f){var n=snowObj.geometry.attributes.position.count;snowObj.geometry.setDrawRange(0,Math.max(50,Math.floor(n*f)));};
 
 /* ---------- 特效粒子池 ---------- */
 var FN=12000,fxl=[];
@@ -751,7 +757,7 @@ function fwBoom(x,y,z,k){var sh=k?fwShape(k):null,n=sh?sh.length:(tier>0?110:190
  for(i=0;i<14;i++)spark(x,y,z,R(-.5,.5),R(-.5,.5),R(-.5,.5),.4,[1.6,1.5,1.2]);
  fwSfx();}
 function fwLaunch(k,x,delay){if(tier>=3)return;fws.push({t:delay,x:x,z:R(-9,-6),y:R(4,8.5),k:k,r:-1});}
-function fwShow(big){fwLaunch(1,-4.2,0);fwLaunch(2,4.2,.6);fwLaunch(big?4:3,0,1.3);fwLaunch(0,-2,1.9);fwLaunch(0,2.5,2.4);if(big)fwLaunch(5,0,4.4);}
+window.__celebrate=function(){fwShow(1);};function fwShow(big){fwLaunch(1,-4.2,0);fwLaunch(2,4.2,.6);fwLaunch(big?4:3,0,1.3);fwLaunch(0,-2,1.9);fwLaunch(0,2.5,2.4);if(big)fwLaunch(5,0,4.4);}
 function fwUpdate(dt){for(var i=fws.length-1;i>=0;i--){var f=fws[i];if(f.r<0){f.t-=dt;if(f.t<=0)f.r=0;continue;}
  f.r+=dt;var u=Math.min(1,f.r/.9),e=1-(1-u)*(1-u),y=-5.5+(f.y+5.5)*e;spark(f.x,y,f.z,R(-.15,.15),-.4,R(-.1,.1),.45,[1.4,.9,.45]);
  if(u>=1){fwBoom(f.x,f.y,f.z,f.k);fws.splice(i,1);}}}
@@ -854,7 +860,8 @@ var pointers={},pn=0,pinch=0,pinchZ=18.5,LONG=13;
 window.__gesture=function(action,dx){
  if(action==='gather'&&target!==1){target=1;sfx('gather');}
  else if(action==='scatter'&&target!==0){target=0;sfx('scatter');}
- else if(action==='rotate'&&dx){rotY+=dx;vel=dx*18;}};   // 修复：长按容差放宽到 13px
+ else if(action==='rotate'&&dx){rotY+=dx;vel=dx*18;}
+ else if(action==='zoom'&&dx){pinchZ=Math.max(11,Math.min(27,pinchZ+dx));camZ=pinchZ;}};   // 修复：长按容差放宽到 13px
 function pdist(){
   var ks=Object.keys(pointers);
   if(ks.length<2)return 0;
@@ -1017,7 +1024,12 @@ function loop(){
   // 旋转 + 惯性恢复自动慢转；转速线性驱动轻微外散
   if(!drag){rotY+=vel*dt;vel+=(.14-vel)*Math.min(1,dt*1.2);}
   tree.rotation.y=rotY;tree.rotation.x=rotX*.6;
-   photoItems.forEach(function(sp){var u=sp.userData;var cur=sp.scale.x+(u.target-sp.scale.x)*Math.min(1,adt*2.2);sp.scale.set(cur,cur,1);sp.position.y=u.y0+Math.sin(t*1.3+u.ph)*.07;});
+   photoItems.forEach(function(sp,i){var u=sp.userData;var cur=sp.scale.x+(u.target-sp.scale.x)*Math.min(1,adt*2.2);sp.scale.set(cur,cur,1);
+     var dest=u.home;
+     if(window.__photoWall&&photoItems.length){var aa=t*.25+i/photoItems.length*6.2832;
+      dest=new THREE.Vector3(Math.cos(aa)*4.6,1.6+Math.sin(t*.8+i)*.35,Math.sin(aa)*4.6);}
+     sp.position.lerp(dest,Math.min(1,adt*2.4));
+     if(!window.__photoWall)sp.position.y+=Math.sin(t*1.3+u.ph)*.0012;});
   var w=Math.abs(rotY-prevR)/Math.max(dt,.001);prevR=rotY;
   var tg=Math.max(0,Math.min(1,(w-.4)/3.5));
   spr+=(tg-spr)*Math.min(1,dt*(tg>spr?7:1.8));
@@ -1197,7 +1209,8 @@ var panelBox=document.getElementById('panelBox'),panelTitle=document.getElementB
 function openPanel(which){panelBox.classList.add('on');
  document.getElementById('blessForm').style.display=which==='bless'?'block':'none';
  document.getElementById('qrBox').style.display=which==='qr'?'block':'none';
- panelTitle.textContent=which==='bless'?'写 祝 福':'扫 码 分 享';
+ document.getElementById('setBox').style.display=which==='set'?'block':'none';
+ panelTitle.textContent=which==='bless'?'写 祝 福':which==='set'?'设 置':'扫 码 分 享';
  if(which==='qr'){var el=document.getElementById('qrCode');el.innerHTML='';
   try{new QRCode(el,{text:location.href,width:196,height:196,correctLevel:QRCode.CorrectLevel.M});}
   catch(e){el.textContent='二维码生成失败';}}}
@@ -1247,15 +1260,27 @@ document.getElementById('btnGesture').addEventListener('click',function(){
  ]).then(function(){
   var video=document.getElementById('camView');video.style.display='block';
   var hands=new Hands({locateFile:function(f){return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f;}});
-  hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.6});
+  hands.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.6});
+  var lastPinch=null,lastHeart=0;
   hands.onResults(function(res){
-   var lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
-   if(!lm){lastHandX=null;return;}
-   function dist(a,b){return Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y);}
-   var palm=dist(0,9),tips=[8,12,16,20],ext=0;
-   tips.forEach(function(tip,i){if(dist(tip,0)>dist(tip-2,0)*1.12)ext++;});
-   var now=Date.now(),act=ext<=1?'gather':ext>=3?'scatter':'';
+   var all=res.multiHandLandmarks||[];
+   function D(a,b){return Math.hypot(a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0));}
+   if(all.length>=2){var A=all[0],B=all[1];
+    var avgPalm=(D(A[0],A[9])+D(B[0],B[9]))/2;
+    if(D(A[8],B[8])<avgPalm*1.5&&D(A[4],B[4])<avgPalm*1.5&&Date.now()-lastHeart>4000){
+     lastHeart=Date.now();if(window.__celebrate)window.__celebrate();
+     showTip('比心成功<br>烟花为你绽放');}
+    lastHandX=null;return;}
+   var lm=all[0];if(!lm){lastHandX=null;lastPinch=null;return;}
+   var palm=D(lm[0],lm[9]);
+   var ext=[D(lm[8],lm[0])>palm*1.9,D(lm[12],lm[0])>palm*2.0,D(lm[16],lm[0])>palm*1.9,D(lm[20],lm[0])>palm*1.7]
+     .filter(Boolean).length;
+   var curled=D(lm[8],lm[5])<palm*.8&&D(lm[12],lm[9])<palm*.8&&D(lm[16],lm[13])<palm*.8&&D(lm[20],lm[17])<palm*.8;
+   var pinch=D(lm[4],lm[8])/palm;
+   var now=Date.now(),act=ext>=3?'scatter':curled?'gather':'';
    if(act&&act!==lastGesture&&now-gestureAt>700){lastGesture=act;gestureAt=now;if(window.__gesture)window.__gesture(act);}
+   if(pinch<.55){if(lastPinch!==null&&window.__gesture)window.__gesture('zoom',(pinch-lastPinch)*-14);lastPinch=pinch;}
+   else lastPinch=null;
    var hx=lm[9].x;
    if(lastHandX!==null&&Math.abs(hx-lastHandX)>.004&&window.__gesture)window.__gesture('rotate',(lastHandX-hx)*2.4);
    lastHandX=hx;});
@@ -1263,10 +1288,16 @@ document.getElementById('btnGesture').addEventListener('click',function(){
   return cam.start();
  }).then(function(){gestureOn=true;gestureLoading=false;
   document.getElementById('btnGesture').textContent='关手势';
-  showTip('手势已开启，画面不会显示<br>握拳聚树 · 张手散开 · 移动旋转');})
+  showTip('手势已开启，画面不会显示<br>握拳聚树 · 张手散开 · 双手比心');})
  .catch(function(){gestureLoading=false;document.getElementById('camView').style.display='none';
   showTip('摄像头没开起来<br>请允许摄像头权限，或在浏览器里打开');});});
-['btnShare','btnPoster','btnReplay','btnBless','btnPhoto','btnGesture','btnQR'].forEach(function(id){var b=document.getElementById(id);
+document.getElementById('btnSet').addEventListener('click',function(){openPanel('set');});
+document.getElementById('snowRange').addEventListener('input',function(e){if(window.__setSnow)window.__setSnow(e.target.value/100);});
+document.getElementById('btnWall').addEventListener('click',function(){
+ window.__photoWall=!window.__photoWall;
+ this.textContent=window.__photoWall?'回树上':'照片墙';
+ showTip(window.__photoWall?'照片环绕成墙<br>先挂照片效果更好':'照片回到树上');});
+['btnShare','btnPoster','btnReplay','btnBless','btnPhoto','btnGesture','btnQR','btnWall','btnSet'].forEach(function(id){var b=document.getElementById(id);
  ['pointerdown','pointerup','touchstart'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation();},{passive:true});});});
 })();
 </script>

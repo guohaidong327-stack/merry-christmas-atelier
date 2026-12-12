@@ -18,8 +18,11 @@
 
 - zwxll/galaxy-christmas-tree — 螺旋开场、可编辑祝福、粒子文字、二维码分享的思路。
   按其仓库要求在此标注原创来源：https://github.com/zwxll/galaxy-christmas-tree
-- Timo8848/gesture-Christmas_tree-3d_with_photo（MIT）— 手势控制与照片挂饰的思路。
+- Timo8848/gesture-Christmas_tree-3d_with_photo（MIT）— 手势控制、捏合缩放与照片挂饰的思路。
   https://github.com/Timo8848/gesture-Christmas_tree-3d_with_photo
+- FisherBubble/3d-xmas-tree（MIT）— 手势判定算法（张手投票、握拳卷曲、双手比心）
+  经改写后用于本项目的手势识别。https://github.com/FisherBubble/3d-xmas-tree
+- zwxll/galaxy-christmas-tree — 照片墙环绕展示的思路（原创实现，见上）。
 
 ## 素材
 
