@@ -326,7 +326,7 @@ vertexShader:'attribute vec3 aStart,aColor,aTx;attribute float aDelay,aSize,aPha
 'vec4 mv=modelViewMatrix*vec4(pos,1.);'+
 'float coc=clamp((abs(-mv.z-uFocus)-3.2)/10.,0.,1.);vCoc=coc;'+
 'vA=vA*tw*(.25+.75*e)*(1.+uPulse*1.2)/pow(1.+coc*1.8,1.3)'+
-'*body*(1.+.55*breath);'
+'*body*(1.+.55*breath);'+
 'if(aMode>1.5&&aMode<2.5)vA*=smoothstep(2.,6.5,-mv.z)*smoothstep(-6.2,-4.2,pos.y);'+
 '{float sc=exp(-pow(pos.y-uScanY,2.)*5.)*step(.5,aTw);vC=mix(vC,vec3(.3,.95,1.25),sc*.9);vA*=1.+sc*2.4;}'+
 // ⑤ 节日只让轮廓层慢呼吸
