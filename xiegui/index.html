@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>鞋柜研究所</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f5f7;color:#111}header{position:sticky;top:0;background:#111;color:#fff;padding:14px 14px 10px;z-index:5}h1{margin:0;font-size:22px;letter-spacing:2px}.sub{font-size:12px;opacity:.7;margin:4px 0 10px}.search{display:flex;gap:8px}.search input{flex:1;border:0;border-radius:999px;padding:11px 14px;font-size:15px;outline:none}.search button{border:0;border-radius:999px;padding:0 16px;background:#e8c15a;font-weight:700;font-size:14px}.brands{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:#fff}.brands button{flex:none;border:1px solid #ddd;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px}.brands button.on{background:#111;color:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}.card{background:#fff;border-radius:14px;overflow:hidden}.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#eee}.info{padding:9px 10px 11px}.brand{font-size:11px;color:#888}.title{font-size:13px;line-height:1.35;height:35px;overflow:hidden;margin:2px 0}.price{color:#d92d20;font-weight:800;font-size:17px}.sizes{font-size:11px;color:#888}.more{display:block;margin:6px auto 90px;border:0;background:#111;color:#fff;border-radius:999px;padding:12px 34px;font-size:15px}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;z-index:5}nav button{flex:1;border:0;background:none;padding:10px 0 14px;font-size:13px}nav button.on{font-weight:800}.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:9}.sheet.open{display:block}.panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:14px}.panel img.main{width:100%;border-radius:14px}.thumbs{display:flex;gap:8px;overflow-x:auto;margin:8px 0}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px}.desc{white-space:pre-wrap;font-size:14px;line-height:1.6}.close{float:right;border:0;background:#eee;border-radius:999px;width:32px;height:32px;font-size:16px}.tip{text-align:center;color:#888;padding:30px;font-size:14px}</style></head>
+<body><header><h1>鞋柜研究所</h1><div class="sub" id="sub">严选好鞋 · 支持代发</div>
+<div class="search"><input id="q" placeholder="搜品牌 / 货号 / 款式，如 Samba"><button onclick="doSearch()">搜索</button><button onclick="document.getElementById('file').click()">识图</button><input type="file" id="file" accept="image/*" hidden></div></header>
+<div class="brands" id="brands"></div><div class="grid" id="grid"></div><div class="tip" id="tip">加载中…</div>
+<button class="more" id="more" onclick="render()">加载更多</button>
+<nav><button class="on" onclick="setMode('all',this)">首页</button><button onclick="setMode('today',this)">今日新品</button><button onclick="document.getElementById('file').click()">识图找款</button><button onclick="window.scrollTo({top:0,behavior:'smooth'})">回顶部</button></nav>
+<div class="sheet" id="sheet" onclick="if(event.target==this)closeSheet()"><div class="panel" id="panel"></div></div>
+<script>
+let ALL=[],list=[],shown=0,brand='',mode='all';
+const $=id=>document.getElementById(id);
+fetch('data.json').then(r=>r.json()).then(d=>{ALL=d.shoes;$('sub').textContent='严选好鞋 · 支持代发 · 共'+ALL.length+'款 · 更新于'+d.updated;
+ const bs={};ALL.forEach(s=>bs[s.b]=(bs[s.b]||0)+1);
+ $('brands').innerHTML='<button class="on" onclick="setBrand(\'\',this)">全部</button>'+Object.entries(bs).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([b,c])=>`<button onclick="setBrand('${b}',this)">${b} ${c}</button>`).join('');
+ apply();});
+function apply(){const q=$('q').value.trim().toLowerCase();const today=new Date().toDateString();
+ list=ALL.filter(s=>(!brand||s.b===brand)&&(mode!=='today'||new Date(s.t).toDateString()===today)&&(!q||(s.b+' '+s.title+' '+s.code).toLowerCase().includes(q)));
+ shown=0;$('grid').innerHTML='';render();}
+function render(){const part=list.slice(shown,shown+24);shown+=part.length;
+ $('grid').insertAdjacentHTML('beforeend',part.map(s=>`<div class="card" onclick="detail(${s.id})"><img loading="lazy" decoding="async" src="${s.img}"><div class="info"><div class="brand">${s.b}${s.code?' · '+s.code:''}</div><div class="title">${s.title}</div><span class="price">💰${s.price}</span> <span class="sizes">${s.sizes||''}</span></div></div>`).join(''));
+ $('tip').textContent=list.length?('共'+list.length+'款，已显示'+shown+'款'):'没找到，换个词试试';$('more').style.display=shown<list.length?'block':'none';}
+function doSearch(){apply();window.scrollTo(0,0)}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
+function setBrand(b,el){brand=b;document.querySelectorAll('.brands button').forEach(x=>x.classList.remove('on'));el.classList.add('on');apply()}
+function setMode(m,el){mode=m;document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));el.classList.add('on');apply();window.scrollTo(0,0)}
+function detail(id){const s=ALL.find(x=>x.id===id);if(!s)return;
+ $('panel').innerHTML=`<button class="close" onclick="closeSheet()">✕</button><img class="main" id="mainImg" src="${s.imgs[0]}"><div class="thumbs">${s.imgs.map(u=>`<img src="${u}" onclick="document.getElementById('mainImg').src='${u}'">`).join('')}</div><div class="brand">${s.b}${s.code?' · 货号 '+s.code:''}</div><h3 style="margin:6px 0">${s.title}</h3><div class="price" style="font-size:24px">💰${s.price}</div><p class="sizes">尺码：${s.sizes||'咨询客服'}</p><div class="desc">${s.desc||''}</div><p class="sizes">鞋柜研究所严选 · 支持代发</p>`;
+ $('sheet').classList.add('open');}
+function closeSheet(){$('sheet').classList.remove('open')}
+// 识图：提取上传图主色，与鞋款封面主色匹配找相似款
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(img,0,0,40,40);
+  const d=x.getImageData(0,0,40,40).data;let r=0,g=0,b=0,n=0;
+  for(let i=0;i<d.length;i+=16){const R=d[i],G=d[i+1],B=d[i+2];if(R>240&&G>240&&B>240)continue;r+=R;g+=G;b+=B;n++}
+  if(!n){alert('没识别出颜色，换张图试试');return}r/=n;g/=n;b/=n;
+  list=ALL.filter(s=>s.rgb).map(s=>({s,d:(s.rgb[0]-r)**2+(s.rgb[1]-g)**2+(s.rgb[2]-b)**2})).sort((a,b)=>a.d-b.d).slice(0,60).map(x=>x.s);
+  shown=0;$('grid').innerHTML='';render();$('tip').textContent='识图结果：按颜色相近排序的相似款（共'+list.length+'款）';window.scrollTo(0,0);};
+ img.src=URL.createObjectURL(f);});
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&shown<list.length)render()},{rootMargin:'600px'}).observe($('more'));
+setInterval(()=>{list.slice(shown,shown+12).forEach(s=>{const i=new Image();i.src=s.img})},3000);
+</script></body></html>
